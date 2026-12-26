@@ -1,0 +1,15 @@
+{
+  "weights": {
+    "blacklist_hit": 35,
+    "upi_beneficiary_mismatch": 25,
+    "cloaking_detected": 20,
+    "newly_registered_domain": 15,
+    "ssl_mismatch": 10,
+    "high_complaint_cluster": 15
+  },
+  "thresholds": {
+    "low": 30,
+    "medium": 60,
+    "high": 80
+  }
+}

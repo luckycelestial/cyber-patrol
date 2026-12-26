@@ -1,0 +1,14 @@
+{
+  "domains": [
+    "kyc-update-bank-example.in",
+    "fast-loan-approval-demo.xyz"
+  ],
+  "upi_ids": [
+    "fraud-kyc@okaxis",
+    "instantloan@ybl"
+  ],
+  "phones": [
+    "+919800000001",
+    "+919800000002"
+  ]
+}
