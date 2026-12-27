@@ -1,0 +1,15 @@
+{
+  "url": "https://hdfc-netbannking-verify.in",
+  "final_url": "https://hdfc-netbannking-verify.in/login",
+  "profile": "desktop",
+  "status_code": 200,
+  "error_code": null,
+  "title": "HDFC NetBanking - Customer Verification",
+  "html_file": "hdfc-netbannking-verify.in_desktop.html",
+  "screenshot_file": "hdfc-netbannking-verify.in_desktop.png",
+  "redirect_chain": [
+    "https://hdfc-netbannking-verify.in",
+    "https://hdfc-netbannking-verify.in/login"
+  ],
+  "captured_at": "2026-12-26T12:00:00+00:00"
+}

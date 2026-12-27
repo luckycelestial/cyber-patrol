@@ -1,0 +1,15 @@
+{
+  "url": "https://sbi-kyc-update.xyz",
+  "final_url": "https://sbi-kyc-update.xyz/kyc-login",
+  "profile": "desktop",
+  "status_code": 200,
+  "error_code": null,
+  "title": "SBI YONO KYC Verification - Urgent Update",
+  "html_file": "sbi-kyc-update.xyz_desktop.html",
+  "screenshot_file": "sbi-kyc-update.xyz_desktop.png",
+  "redirect_chain": [
+    "https://sbi-kyc-update.xyz",
+    "https://sbi-kyc-update.xyz/kyc-login"
+  ],
+  "captured_at": "2026-12-26T12:00:00+00:00"
+}

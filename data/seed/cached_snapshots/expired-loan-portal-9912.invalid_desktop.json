@@ -1,0 +1,14 @@
+{
+  "url": "https://expired-loan-portal-9912.invalid",
+  "final_url": "https://expired-loan-portal-9912.invalid",
+  "profile": "desktop",
+  "status_code": null,
+  "error_code": "DNS_FAILURE",
+  "title": "",
+  "html_file": "expired-loan-portal-9912.invalid_desktop.html",
+  "screenshot_file": "",
+  "redirect_chain": [
+    "https://expired-loan-portal-9912.invalid"
+  ],
+  "captured_at": "2026-12-26T12:00:00+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "url": "https://zerodha-pro-returns.top",
+  "final_url": "https://zerodha-pro-returns.top/invest",
+  "profile": "desktop",
+  "status_code": 200,
+  "error_code": null,
+  "title": "Zerodha Institutional Pro - Guaranteed 3x Returns",
+  "html_file": "zerodha-pro-returns.top_desktop.html",
+  "screenshot_file": "zerodha-pro-returns.top_desktop.png",
+  "redirect_chain": [
+    "https://zerodha-pro-returns.top",
+    "https://zerodha-pro-returns.top/invest"
+  ],
+  "captured_at": "2026-12-26T12:00:00+00:00"
+}

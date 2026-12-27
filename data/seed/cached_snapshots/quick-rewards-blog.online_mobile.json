@@ -1,0 +1,15 @@
+{
+  "url": "https://quick-rewards-blog.online",
+  "final_url": "https://quick-rewards-blog.online/claim-bank-bonus",
+  "profile": "mobile",
+  "status_code": 200,
+  "error_code": null,
+  "title": "SBI & ICICI Reward Points Cashout - Claim Rs 9,999",
+  "html_file": "quick-rewards-blog.online_mobile.html",
+  "screenshot_file": "quick-rewards-blog.online_mobile.png",
+  "redirect_chain": [
+    "https://quick-rewards-blog.online",
+    "https://quick-rewards-blog.online/claim-bank-bonus"
+  ],
+  "captured_at": "2026-12-26T12:00:00+00:00"
+}

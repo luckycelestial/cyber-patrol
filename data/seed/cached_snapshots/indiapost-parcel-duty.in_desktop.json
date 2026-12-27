@@ -1,0 +1,15 @@
+{
+  "url": "https://indiapost-parcel-duty.in",
+  "final_url": "https://indiapost-parcel-duty.in/pay",
+  "profile": "desktop",
+  "status_code": 200,
+  "error_code": null,
+  "title": "India Post - Customs Duty Payment",
+  "html_file": "indiapost-parcel-duty.in_desktop.html",
+  "screenshot_file": "indiapost-parcel-duty.in_desktop.png",
+  "redirect_chain": [
+    "https://indiapost-parcel-duty.in",
+    "https://indiapost-parcel-duty.in/pay"
+  ],
+  "captured_at": "2026-12-26T12:00:00+00:00"
+}

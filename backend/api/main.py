@@ -4,13 +4,18 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.core.db import init_db
-from backend.api.routes import upload, clusters, verify, notices, config
+from backend.core.monitor import start_scheduler, stop_scheduler
+from backend.api.routes import upload, clusters, verify, notices, config, monitor
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    yield
+    start_scheduler()
+    try:
+        yield
+    finally:
+        stop_scheduler()
 
 
 app = FastAPI(title="Cyber-Patrol API", version="0.1.0", lifespan=lifespan)
@@ -29,6 +34,7 @@ app.include_router(clusters.router, prefix="/api/clusters", tags=["clusters"])
 app.include_router(verify.router, prefix="/api/verify", tags=["verify"])
 app.include_router(notices.router, prefix="/api/notices", tags=["notices"])
 app.include_router(config.router, prefix="/api/config", tags=["config"])
+app.include_router(monitor.router, prefix="/api/monitor", tags=["monitor"])
 
 
 @app.get("/health")
