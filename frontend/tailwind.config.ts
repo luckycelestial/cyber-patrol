@@ -1,11 +1,6 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-<<<<<<< HEAD
-  content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
-  theme: {
-    extend: {},
-=======
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -60,7 +55,6 @@ const config: Config = {
         elevated: "0 8px 24px -4px rgba(20, 43, 73, 0.10), 0 2px 6px -2px rgba(20, 43, 73, 0.05)",
       },
     },
->>>>>>> origin/ui-updates
   },
   plugins: [],
 };
