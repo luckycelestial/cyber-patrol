@@ -1,0 +1,88 @@
+{
+  "version": "1.0",
+  "fallback_fraud_type": "Suspicious - category undetermined",
+  "fallback_confidence_threshold": 0.45,
+  "website_types": [
+    "banking_portal",
+    "utility_billing",
+    "loan_app",
+    "investment_platform",
+    "ecommerce_marketplace",
+    "courier_tracking",
+    "job_portal",
+    "government_scheme",
+    "customer_support",
+    "informational_site",
+    "undetermined"
+  ],
+  "fraud_types": [
+    "kyc_phishing",
+    "utility_bill_scam",
+    "fake_loan_app",
+    "investment_crypto_scam",
+    "job_task_scam",
+    "courier_customs_scam",
+    "brand_reward_phishing",
+    "government_scheme_scam",
+    "benign_legitimate",
+    "Suspicious - category undetermined"
+  ],
+  "taxonomy_questions": [
+    {
+      "id": "requests_credentials",
+      "question": "Does the evidence ask for login credentials, OTP, PIN, CVV, or KYC document numbers?",
+      "red_flag_key": "credential_harvesting"
+    },
+    {
+      "id": "requests_payment",
+      "question": "Does the evidence request an upfront payment, fee, deposit, or QR/UPI transfer?",
+      "red_flag_key": "upfront_payment_request"
+    },
+    {
+      "id": "uses_urgency_or_threat",
+      "question": "Does the evidence use urgency, countdown pressure, or threats (account block, disconnection, arrest, customs hold)?",
+      "red_flag_key": "urgency_or_threat"
+    },
+    {
+      "id": "impersonates_authority_or_bank",
+      "question": "Does the evidence claim to represent a bank, utility, courier, or government body?",
+      "red_flag_key": "authority_or_bank_identity"
+    },
+    {
+      "id": "unrealistic_returns_or_offers",
+      "question": "Does the evidence promise unrealistic returns, instant loan approval without checks, or unusually high rewards/pay?",
+      "red_flag_key": "unrealistic_returns"
+    },
+    {
+      "id": "off_platform_contact",
+      "question": "Does the evidence push the user to personal Telegram, WhatsApp, or non-official email/phone channels?",
+      "red_flag_key": "off_platform_redirect"
+    },
+    {
+      "id": "domain_brand_mismatch",
+      "question": "Does the claimed brand conflict with the observed domain or look like a typosquat?",
+      "red_flag_key": "brand_domain_mismatch"
+    },
+    {
+      "id": "obfuscated_or_suspicious_links",
+      "question": "Does the evidence contain obfuscated URLs, suspicious shorteners, or unexpected payment/APK links?",
+      "red_flag_key": "suspicious_link_pattern"
+    },
+    {
+      "id": "benign_informational_context",
+      "question": "Does the evidence appear strictly informational or official support without suspicious requests?",
+      "red_flag_key": null
+    }
+  ],
+  "category_rules": {
+    "kyc_phishing": ["impersonates_authority_or_bank", "requests_credentials"],
+    "utility_bill_scam": ["impersonates_authority_or_bank", "uses_urgency_or_threat", "requests_payment"],
+    "fake_loan_app": ["unrealistic_returns_or_offers", "requests_payment"],
+    "investment_crypto_scam": ["unrealistic_returns_or_offers", "off_platform_contact"],
+    "job_task_scam": ["unrealistic_returns_or_offers", "off_platform_contact"],
+    "courier_customs_scam": ["uses_urgency_or_threat", "requests_payment"],
+    "brand_reward_phishing": ["unrealistic_returns_or_offers", "requests_credentials"],
+    "government_scheme_scam": ["impersonates_authority_or_bank", "requests_payment"]
+  },
+  "note": "Member 2 owns weighted risk scoring in contracts/scoring_config.json. M2 exposes taxonomy_answers and triggered flag_keys without assigning final risk weights."
+}

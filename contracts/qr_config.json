@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "thresholds": {
+    "match_min_score": 82.0,
+    "borderline_low": 55.0,
+    "borderline_high": 81.99
+  },
+  "handle_suffixes_to_strip": [
+    "@okaxis",
+    "@okhdfcbank",
+    "@okicici",
+    "@oksbi",
+    "@okdemo",
+    "@okexample",
+    "@ybl",
+    "@ibl",
+    "@axl",
+    "@paytm",
+    "@upi",
+    "@fbl",
+    "@apl"
+  ],
+  "noise_tokens": [
+    "official",
+    "private",
+    "limited",
+    "pvt",
+    "ltd",
+    "llp",
+    "india",
+    "services",
+    "service",
+    "payments",
+    "payment",
+    "pay",
+    "online",
+    "store",
+    "mart",
+    "enterprises",
+    "enterprise",
+    "helpdesk",
+    "support",
+    "care",
+    "the",
+    "and"
+  ],
+  "transliteration_aliases": {
+    "sbi": ["state bank of india", "statebank"],
+    "tneb": ["tamil nadu electricity board", "tangedco", "tamilnadu eb"],
+    "tangedco": ["tneb", "tamil nadu electricity board"],
+    "tn": ["tamil nadu", "tamilnadu"],
+    "indiapost": ["india post", "indian post"],
+    "hdfc": ["hdfc bank"],
+    "icici": ["icici bank"]
+  },
+  "notes": "Deterministic rapidfuzz matching runs first. Only scores inside [borderline_low, borderline_high] escalate to the local LLM, returning a recommendation verdict plus reason. Output is always a red flag, never proof."
+}

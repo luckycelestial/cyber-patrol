@@ -1,0 +1,17 @@
+{
+  "url": "https://promo-offer.example/",
+  "final_url": "https://promo-offer.example/",
+  "redirect_chain": [
+    "https://promo-offer.example/"
+  ],
+  "user_agent": "desktop",
+  "status_code": 200,
+  "html": "<!doctype html>\n<html lang=\"en\"><head><title>Promo Offer Guide</title></head>\n<body>\n  <header><h1>Weekly Tech Blog</h1></header>\n  <main>\n    <p>Welcome to our general technology tips blog. Read articles on home Wi-Fi security and budgeting apps.</p>\n    <p>No sign-in or payments are collected on this page.</p>\n  </main>\n  <footer>Contact: editor@promo-offer.example</footer>\n</body></html>",
+  "visible_text": "Weekly Tech Blog Welcome to our general technology tips blog. Read articles on home Wi-Fi security and budgeting apps. No sign-in or payments are collected on this page.",
+  "forms": [],
+  "payment_elements": [],
+  "screenshot_path": "data/fixtures/snapshots/cloaked_desktop.png",
+  "headers": {
+    "content-type": "text/html"
+  }
+}

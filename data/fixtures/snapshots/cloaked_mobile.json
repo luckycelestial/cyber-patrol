@@ -1,0 +1,40 @@
+{
+  "url": "https://promo-offer.example/",
+  "final_url": "https://secure-pay-verify.example/kyc",
+  "redirect_chain": [
+    "https://promo-offer.example/",
+    "https://trk-hop.example/m",
+    "https://secure-pay-verify.example/kyc"
+  ],
+  "user_agent": "mobile",
+  "status_code": 200,
+  "html": "<!doctype html>\n<html lang=\"en\"><head><title>DemoBank Urgent KYC Verify</title></head>\n<body>\n  <header><h1>DemoBank KYC Update Required</h1></header>\n  <main>\n    <p>Your account will be suspended in 2 hours. Complete KYC and pay Rs 2500 verification fee.</p>\n    <form action=\"https://secure-pay-verify.example/collect\" method=\"post\">\n      <input type=\"text\" name=\"customer_id\" placeholder=\"Customer ID\" />\n      <input type=\"password\" name=\"password\" placeholder=\"Password\" />\n      <input type=\"text\" name=\"otp\" placeholder=\"OTP\" />\n      <button type=\"submit\">Verify Account</button>\n    </form>\n    <a href=\"upi://pay?pa=acct9912@ybl&pn=Personal%20Acct&am=2500\">Pay via UPI</a>\n  </main>\n</body></html>",
+  "visible_text": "DemoBank KYC Update Required Your account will be suspended in 2 hours. Complete KYC and pay Rs 2500 verification fee. Verify Account Pay via UPI",
+  "forms": [
+    {
+      "action": "https://secure-pay-verify.example/collect",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "customer_id",
+          "type": "text"
+        },
+        {
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "name": "otp",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "payment_elements": [
+    "upi://pay?pa=acct9912@ybl&pn=Personal%20Acct&am=2500"
+  ],
+  "screenshot_path": "data/fixtures/snapshots/cloaked_mobile.png",
+  "headers": {
+    "content-type": "text/html"
+  }
+}

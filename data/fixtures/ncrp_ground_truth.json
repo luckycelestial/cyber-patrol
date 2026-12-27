@@ -1,0 +1,274 @@
+{
+  "SYN-2026-0001": {
+    "language": "en",
+    "fraud_type": "kyc_phishing",
+    "website_type": "banking_portal",
+    "claimed_brand": "DemoBank",
+    "expected_indicators": {
+      "url": [
+        "https://demobank-kyc-update.example/verify"
+      ],
+      "domain": [
+        "demobank-kyc-update.example"
+      ],
+      "upi_id": [
+        "demokyc@okexample"
+      ],
+      "phone": [
+        "+919000000101"
+      ],
+      "email": [
+        "alert@demobank-kyc-update.example"
+      ],
+      "telegram": [
+        "@demobank_kyc_bot"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_credentials",
+      "requests_payment",
+      "uses_urgency_or_threat",
+      "impersonates_authority_or_bank",
+      "off_platform_contact",
+      "domain_brand_mismatch",
+      "obfuscated_or_suspicious_links"
+    ]
+  },
+  "SYN-2026-0002": {
+    "language": "en",
+    "fraud_type": "fake_loan_app",
+    "website_type": "loan_app",
+    "claimed_brand": null,
+    "expected_indicators": {
+      "url": [
+        "http://fast-loan-approval.example/apply"
+      ],
+      "domain": [
+        "fast-loan-approval.example"
+      ],
+      "upi_id": [
+        "quickloanfee@ybl"
+      ],
+      "phone": [
+        "9000000102"
+      ],
+      "email": [
+        "hr-loans@fast-loan-approval.example"
+      ],
+      "whatsapp": [
+        "wa.me/919000000102"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_payment",
+      "unrealistic_returns_or_offers",
+      "off_platform_contact",
+      "obfuscated_or_suspicious_links"
+    ]
+  },
+  "SYN-2026-0003": {
+    "language": "en",
+    "fraud_type": "investment_crypto_scam",
+    "website_type": "investment_platform",
+    "claimed_brand": "Amazon",
+    "expected_indicators": {
+      "url": [
+        "https://crypto-double.example/join"
+      ],
+      "domain": [
+        "crypto-double.example",
+        "arnazon-deals.example"
+      ],
+      "upi_id": [
+        "profitpool@okdemo"
+      ],
+      "phone": [
+        "+919000000103"
+      ],
+      "telegram": [
+        "t.me/double_profits_demo"
+      ],
+      "social_handle": [
+        "@double_profits_demo"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_payment",
+      "unrealistic_returns_or_offers",
+      "off_platform_contact",
+      "obfuscated_or_suspicious_links"
+    ]
+  },
+  "SYN-2026-0004": {
+    "language": "ta",
+    "fraud_type": "utility_bill_scam",
+    "website_type": "utility_billing",
+    "claimed_brand": "TNEB",
+    "expected_indicators": {
+      "url": [
+        "https://tneb-bill-pay.example/now"
+      ],
+      "domain": [
+        "tneb-bill-pay.example"
+      ],
+      "upi_id": [
+        "ebbillhelp@ybl"
+      ],
+      "phone": [
+        "9000000104"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_payment",
+      "uses_urgency_or_threat",
+      "impersonates_authority_or_bank",
+      "domain_brand_mismatch",
+      "obfuscated_or_suspicious_links"
+    ]
+  },
+  "SYN-2026-0005": {
+    "language": "ta",
+    "fraud_type": "job_task_scam",
+    "website_type": "job_portal",
+    "claimed_brand": null,
+    "expected_indicators": {
+      "upi_id": [
+        "taskpay99@ibl"
+      ],
+      "phone": [
+        "+919000000105"
+      ],
+      "telegram": [
+        "@tn_task_income_demo"
+      ],
+      "whatsapp": [
+        "+919000000105"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_payment",
+      "unrealistic_returns_or_offers",
+      "off_platform_contact"
+    ]
+  },
+  "SYN-2026-0006": {
+    "language": "mixed",
+    "fraud_type": "courier_customs_scam",
+    "website_type": "courier_tracking",
+    "claimed_brand": "India Post",
+    "expected_indicators": {
+      "url": [
+        "https://ind1apost-track.example/customs"
+      ],
+      "domain": [
+        "ind1apost-track.example"
+      ],
+      "upi_id": [
+        "customsclear@okaxis"
+      ],
+      "phone": [
+        "+919000000106"
+      ],
+      "email": [
+        "clearance@ind1apost-track.example"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_payment",
+      "uses_urgency_or_threat",
+      "impersonates_authority_or_bank",
+      "domain_brand_mismatch",
+      "obfuscated_or_suspicious_links"
+    ]
+  },
+  "SYN-2026-0007": {
+    "language": "mixed",
+    "fraud_type": "brand_reward_phishing",
+    "website_type": "banking_portal",
+    "claimed_brand": "DemoBank",
+    "expected_indicators": {
+      "url": [
+        "https://demobank-rewards.example/claim"
+      ],
+      "domain": [
+        "demobank-rewards.example"
+      ],
+      "upi_id": [
+        "rewardsclaim@ybl"
+      ],
+      "phone": [
+        "9000000107"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_credentials",
+      "requests_payment",
+      "uses_urgency_or_threat",
+      "impersonates_authority_or_bank",
+      "unrealistic_returns_or_offers",
+      "domain_brand_mismatch",
+      "obfuscated_or_suspicious_links"
+    ]
+  },
+  "SYN-2026-0008": {
+    "language": "en",
+    "fraud_type": "benign_legitimate",
+    "website_type": "informational_site",
+    "claimed_brand": "Public Library",
+    "expected_indicators": {
+      "url": [
+        "https://support.library.example/hours"
+      ],
+      "domain": [
+        "support.library.example"
+      ],
+      "email": [
+        "desk@library.example"
+      ]
+    },
+    "taxonomy_yes": [
+      "benign_informational_context"
+    ]
+  },
+  "SYN-2026-0009": {
+    "language": "mixed",
+    "fraud_type": "government_scheme_scam",
+    "website_type": "government_scheme",
+    "claimed_brand": "PM Subsidy",
+    "expected_indicators": {
+      "url": [
+        "http://gov-subsidy-portal.example/register"
+      ],
+      "domain": [
+        "gov-subsidy-portal.example"
+      ],
+      "upi_id": [
+        "subsidyreg@okexample"
+      ],
+      "phone": [
+        "9000000109"
+      ]
+    },
+    "taxonomy_yes": [
+      "requests_payment",
+      "impersonates_authority_or_bank",
+      "unrealistic_returns_or_offers",
+      "obfuscated_or_suspicious_links"
+    ]
+  },
+  "SYN-2026-0010": {
+    "language": "en",
+    "fraud_type": "Suspicious - category undetermined",
+    "website_type": "undetermined",
+    "claimed_brand": null,
+    "expected_indicators": {
+      "url": [
+        "https://mystery-link.example/page"
+      ],
+      "domain": [
+        "mystery-link.example"
+      ]
+    },
+    "taxonomy_yes": []
+  }
+}
