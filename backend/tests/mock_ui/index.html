@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MOCK OFFICER UI — Cyber-Patrol Member 1 Harness</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+    .watermark { background: #b45309; color: #fff; font-weight: 700; text-align: center; padding: 10px 16px; letter-spacing: 0.04em; border-bottom: 2px solid #fbbf24; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+    section { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #93c5fd; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+    button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+    button.fraud { background: #dc2626; }
+    button.fp { background: #059669; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #334155; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge.red { background: #7f1d1d; color: #fecaca; }
+    .badge.green { background: #064e3b; color: #a7f3d0; }
+    .badge.amber { background: #78350f; color: #fde68a; }
+    pre { background: #0f172a; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; }
+    .row-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="watermark" id="mock-watermark">MOCK OFFICER UI - Members 2/3 UIs not yet integrated</div>
+  <div id="cloud-banner" style="display:none;background:#991b1b;color:#fef2f2;font-weight:700;text-align:center;padding:8px 16px;border-bottom:2px solid #f87171;"></div>
+  <div class="container">
+    <header>
+      <h1>Cyber-Patrol Officer Triage Harness (Member 1 M1–M5 Live Modules)</h1>
+      <p style="margin:0;color:#94a3b8;font-size:13px;">All AI outputs are recommendations for officer review — never final proof or automated takedown.</p>
+    </header>
+
+    <section id="sec-upload">
+      <h2>1. Upload NCRP CSV (M1 Extraction &amp; Provenance)</h2>
+      <div class="row-actions">
+        <input type="file" id="csv-input" accept=".csv" />
+        <button id="btn-upload">Upload &amp; Extract</button>
+        <span id="upload-status" style="color:#94a3b8;font-size:13px;"></span>
+      </div>
+      <div id="upload-results"></div>
+    </section>
+
+    <section id="sec-case">
+      <h2>2. Case Review — Classification, Taxonomy &amp; QR Mismatch (M2 + M3)</h2>
+      <div class="row-actions">
+        <button id="btn-open-case">Open SYN-2026-0001</button>
+        <span id="review-status-pill" class="badge amber">Status: pending</span>
+        <button id="btn-notice" disabled>Generate Section 79(3)(b) Notice (Locked until reviewed)</button>
+      </div>
+      <div id="case-details" style="margin-top:12px;"></div>
+    </section>
+
+    <section id="sec-cloaking">
+      <h2>3. Desktop vs Mobile Cloaking Comparison (M4)</h2>
+      <button id="btn-load-cloaking">Compare Fixtures</button>
+      <div id="cloaking-details" class="grid2" style="margin-top:12px;"></div>
+    </section>
+
+    <section id="sec-feedback">
+      <h2>4. Officer Feedback &amp; Few-Shot Store (M5)</h2>
+      <div class="row-actions">
+        <button id="btn-mark-fraud" class="fraud">Mark demokyc@okexample Confirmed Fraud</button>
+        <button id="btn-mark-fp" class="fp">Mark library.example False Positive</button>
+        <span id="feedback-status" style="font-size:13px;color:#94a3b8;"></span>
+      </div>
+      <div id="feedback-results" style="margin-top:12px;"></div>
+    </section>
+  </div>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
+
+    fetch("/mock/status").then(r => r.json()).then(st => {
+      if (st.cloud_dev_only) {
+        const b = document.getElementById("cloud-banner");
+        b.style.display = "block";
+        b.textContent = `${st.warning || "CLOUD LLM - DEV ONLY"} | model=${st.llm_model}`;
+      }
+    }).catch(() => {});
+
+    document.getElementById("btn-upload").onclick = async () => {
+      const file = document.getElementById("csv-input").files[0];
+      if (!file) return;
+      document.getElementById("upload-status").textContent = "Processing...";
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/mock/upload-csv", { method: "POST", body: fd });
+      const data = await res.json();
+      document.getElementById("upload-status").textContent = `Extracted ${data.total} complaints | backend=${data.llm_backend} (${data.llm_model}) | LLM added=${data.total_llm_added ?? 0} | rejected=${data.total_llm_rejected ?? 0} | degraded=${data.degraded_cases ?? 0}`;
+      let html = `<table><thead><tr><th>Complaint</th><th>Type</th><th>Value</th><th>Method</th><th>Source Span</th><th>Confidence</th></tr></thead><tbody>`;
+      for (const c of data.cases) {
+        for (const ind of c.indicators) {
+          html += `<tr><td>${esc(c.complaint_id)}</td><td>${esc(ind.type)}</td><td>${esc(ind.value)}</td><td>${esc(ind.method)}</td><td>${esc(ind.source_span)}</td><td>${Number(ind.confidence).toFixed(2)}</td></tr>`;
+        }
+      }
+      html += `</tbody></table>`;
+      document.getElementById("upload-results").innerHTML = html;
+    };
+
+    document.getElementById("btn-open-case").onclick = async () => {
+      const res = await fetch("/mock/cases/SYN-2026-0001");
+      const data = await res.json();
+      const cls = data.classification;
+      const qr = data.qr;
+      const pill = document.getElementById("review-status-pill");
+      pill.textContent = `Status: ${data.review_status}`;
+      document.getElementById("btn-notice").disabled = !data.notice_unlocked;
+
+      let taxRows = (cls.taxonomy_answers || []).map(a =>
+        `<tr><td>${esc(a.question_id)}</td><td>${esc(a.answer)}</td><td>${esc(a.reason)}</td><td>${(a.evidence||[]).map(esc).join("; ")}</td></tr>`
+      ).join("");
+
+      document.getElementById("case-details").innerHTML = `
+        <div class="grid2">
+          <div>
+            <h3>M2 Classification</h3>
+            <p><strong>Fraud Type:</strong> ${esc(cls.fraud_type)} | <strong>Website Type:</strong> ${esc(cls.website_type)}</p>
+            <p><strong>Claimed Brand:</strong> ${esc(cls.claimed_brand)} | <strong>Brand/Domain Match:</strong> ${esc(cls.brand_domain_match)}</p>
+            <p><strong>Reasoning:</strong> ${esc(cls.reasoning)}</p>
+            <p><strong>Confidence:</strong> ${Number(cls.confidence).toFixed(2)} | <strong>LLM:</strong> ${esc(cls.llm_model)} | <strong>Degraded:</strong> ${esc(cls.degraded)}</p>
+          </div>
+          <div>
+            <h3>M3 QR Payee Check (qr_upi_mismatch.png)</h3>
+            <p><strong>Decoded:</strong> ${esc(qr.decoded)} (${esc(qr.decode_method)}) | <strong>Verdict:</strong> <span class="badge red">${esc(qr.verdict)}</span></p>
+            <p><strong>Payee (pn):</strong> ${esc(qr.pn)} | <strong>UPI (pa):</strong> ${esc(qr.pa)} | <strong>Amount:</strong> ${esc(qr.am)}</p>
+            <p><strong>Mismatch:</strong> ${esc(qr.mismatch)} | <strong>Fuzzy Score:</strong> ${esc(qr.fuzzy_score)}</p>
+            <p><strong>Reasons:</strong> ${(qr.reasons||[]).map(esc).join(" | ")}</p>
+          </div>
+        </div>
+        <table><thead><tr><th>Taxonomy Question</th><th>Answer</th><th>Reason</th><th>Evidence</th></tr></thead><tbody>${taxRows}</tbody></table>
+      `;
+    };
+
+    document.getElementById("btn-load-cloaking").onclick = async () => {
+      const res = await fetch("/mock/cloaking");
+      const data = await res.json();
+      const render = (name, r) => `
+        <div style="border:1px solid #334155;border-radius:6px;padding:10px;">
+          <h3>${esc(name)} <span class="badge ${r.cloaking_detected ? "red" : "green"}">${r.cloaking_detected ? "CLOAKING DETECTED" : "BENIGN / CONSISTENT"}</span></h3>
+          <p><strong>Score:</strong> ${Number(r.score).toFixed(3)} | <strong>Final Domain Differs:</strong> ${esc(r.features.final_domain_differs)}</p>
+          <p><strong>Form Diff:</strong> ${Number(r.features.form_diff_score).toFixed(2)} | <strong>Payment Diff:</strong> ${Number(r.features.payment_diff_score).toFixed(2)} | <strong>Redirect Diff:</strong> ${Number(r.features.redirect_chain_diff_score).toFixed(2)}</p>
+          <p><strong>pHash Distance:</strong> ${esc(r.features.screenshot_phash_distance)}</p>
+          <p><strong>Triggered Rules:</strong> ${(r.triggered_rules||[]).map(esc).join(", ") || "none"}</p>
+          <p><strong>Reasons:</strong> ${(r.reasons||[]).map(esc).join(" | ")}</p>
+        </div>
+      `;
+      document.getElementById("cloaking-details").innerHTML = render("cloaked", data.cloaked) + render("benign_responsive", data.benign_responsive);
+    };
+
+    async function submitFeedback(payload) {
+      const res = await fetch("/mock/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      document.getElementById("feedback-status").textContent = `Store count: ${data.store_count} | Saved ${data.saved.example_id} (${data.saved.decision})`;
+      document.getElementById("review-status-pill").textContent = `Status: ${data.syn_2026_0001_review_status}`;
+      document.getElementById("btn-notice").disabled = !data.notice_unlocked;
+      const rows = (data.retrieval_hits || []).map(h =>
+        `<tr><td>${esc(h.example_id)}</td><td>${esc(h.target_id)}</td><td>${esc(h.label_text)}</td><td>${esc(h.score)}</td><td>${(h.match_reasons||[]).map(esc).join(", ")}</td></tr>`
+      ).join("");
+      document.getElementById("feedback-results").innerHTML += `<p><strong>Retrieval after saving ${esc(payload.target_id)}:</strong></p><table><thead><tr><th>ID</th><th>Target</th><th>Decision</th><th>Score</th><th>Match Reasons</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    document.getElementById("btn-mark-fraud").onclick = () => submitFeedback({
+      target_id: "demokyc@okexample",
+      decision: "Confirmed Fraud",
+      upi_ids: ["demokyc@okexample"],
+      claimed_brand: "DemoBank",
+      fraud_type: "kyc_phishing",
+      narrative: "Officer confirmed DemoBank KYC UPI fraud demokyc@okexample"
+    });
+
+    document.getElementById("btn-mark-fp").onclick = () => submitFeedback({
+      target_id: "library.example",
+      decision: "False Positive",
+      domains: ["library.example"],
+      claimed_brand: "City Public Library",
+      fraud_type: "benign_legitimate",
+      narrative: "Officer verified civic public library domain library.example"
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+[
+  {
+    "example_id": "FB-001",
+    "target_id": "demobank-old-kyc.example",
+    "decision": "verified_fraud",
+    "label_text": "Confirmed Fraud",
+    "narrative": "DemoBank KYC block threat asking OTP and Rs 25000 to demokyc@okexample.",
+    "claimed_brand": "DemoBank",
+    "favicon_hash": "123456789",
+    "upi_ids": [
+      "demokyc@okexample"
+    ],
+    "domains": [
+      "demobank-old-kyc.example"
+    ],
+    "fraud_type": "kyc_phishing",
+    "analyst_notes": "Confirmed impersonation via officer review."
+  },
+  {
+    "example_id": "FB-002",
+    "target_id": "library.example",
+    "decision": "false_positive",
+    "label_text": "False Positive",
+    "narrative": "Public library timings page with no forms or payment requests.",
+    "claimed_brand": "City Public Library",
+    "favicon_hash": "-987654321",
+    "upi_ids": [],
+    "domains": [
+      "library.example"
+    ],
+    "fraud_type": "benign_legitimate",
+    "analyst_notes": "Verified official civic site."
+  },
+  {
+    "example_id": "FB-003",
+    "target_id": "tneb-disconnect.example",
+    "decision": "verified_fraud",
+    "label_text": "Confirmed Fraud",
+    "narrative": "Tamil EB disconnection threat requesting urgent UPI transfer to ebbillhelp@ybl.",
+    "claimed_brand": "TNEB",
+    "favicon_hash": "555123456",
+    "upi_ids": [
+      "ebbillhelp@ybl"
+    ],
+    "domains": [
+      "tneb-disconnect.example"
+    ],
+    "fraud_type": "utility_bill_scam",
+    "analyst_notes": "Confirmed utility impersonation pattern."
+  }
+]

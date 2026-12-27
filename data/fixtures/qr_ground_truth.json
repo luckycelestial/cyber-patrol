@@ -1,0 +1,38 @@
+{
+  "qr_upi_match.png": {
+    "raw_payload": "upi://pay?pa=demo-store@okexample&pn=TamilNadu%20Demo%20Mart&am=499.00&cu=INR",
+    "is_upi": true,
+    "pa": "demo-store@okexample",
+    "pn": "TamilNadu Demo Mart",
+    "am": "499.00",
+    "claimed_brand": "Tamil Nadu Demo Mart",
+    "expected_mismatch": false
+  },
+  "qr_upi_mismatch.png": {
+    "raw_payload": "upi://pay?pa=acct9912@ybl&pn=Ravi%20Kumar%20Personal&am=15000.00&cu=INR",
+    "is_upi": true,
+    "pa": "acct9912@ybl",
+    "pn": "Ravi Kumar Personal",
+    "am": "15000.00",
+    "claimed_brand": "DemoBank Official",
+    "expected_mismatch": true
+  },
+  "qr_non_upi.png": {
+    "raw_payload": "https://library.example/catalog?item=42",
+    "is_upi": false,
+    "pa": null,
+    "pn": null,
+    "am": null,
+    "claimed_brand": "City Public Library",
+    "expected_mismatch": null
+  },
+  "qr_low_quality_rotated.png": {
+    "raw_payload": "upi://pay?pa=helpdesk-pay@okdemo&pn=DemoBank%20Help&am=2500.00&cu=INR",
+    "is_upi": true,
+    "pa": "helpdesk-pay@okdemo",
+    "pn": "DemoBank Help",
+    "am": "2500.00",
+    "claimed_brand": "DemoBank",
+    "expected_mismatch": false
+  }
+}

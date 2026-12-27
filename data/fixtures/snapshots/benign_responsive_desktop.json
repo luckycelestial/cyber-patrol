@@ -1,0 +1,17 @@
+{
+  "url": "https://library.example/",
+  "final_url": "https://library.example/",
+  "redirect_chain": [
+    "https://library.example/"
+  ],
+  "user_agent": "desktop",
+  "status_code": 200,
+  "html": "<!doctype html>\n<html lang=\"en\"><head><title>City Public Library</title></head>\n<body>\n  <nav class=\"desktop-sidebar\"><a href=\"/catalog\">Catalog</a> | <a href=\"/hours\">Hours</a> | <a href=\"/events\">Events</a></nav>\n  <main class=\"three-column\">\n    <h1>City Public Library</h1>\n    <p>Open Monday to Saturday from 9 AM to 7 PM. Free Wi-Fi and study tables available on all floors.</p>\n    <p>Browse our synthetic demo catalog or join weekend reading clubs.</p>\n  </main>\n  <footer>desk@library.example</footer>\n</body></html>",
+  "visible_text": "Catalog Hours Events City Public Library Open Monday to Saturday from 9 AM to 7 PM. Free Wi-Fi and study tables available on all floors. Browse our synthetic demo catalog or join weekend reading clubs.",
+  "forms": [],
+  "payment_elements": [],
+  "screenshot_path": "data/fixtures/snapshots/benign_responsive_desktop.png",
+  "headers": {
+    "content-type": "text/html"
+  }
+}
