@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
+import socket
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -41,6 +43,9 @@ ERROR_CODES = {
     "ACCOUNT_SUSPENDED",
     "GEO_BLOCKED",
     "DOMAIN_EXPIRED",
+    "SSRF_BLOCKED",
+    "BLOCKED_SCHEME",
+    "INVALID_URL",
 }
 
 
@@ -59,6 +64,80 @@ def get_browser_timeout() -> float:
 
 def get_evidence_dir() -> Path:
     return Path(os.getenv("EVIDENCE_DIR", str(ROOT_DIR / "data" / "evidence")))
+
+
+def is_public_ip(ip_str: str) -> bool:
+    """Return True only if ip_str is a globally routable unicast IP address."""
+    try:
+        addr = ipaddress.ip_address(ip_str)
+    except ValueError:
+        return False
+    if addr.version == 6 and addr.ipv4_mapped is not None:
+        addr = addr.ipv4_mapped
+    return addr.is_global and not (
+        addr.is_private
+        or addr.is_loopback
+        or addr.is_link_local
+        or addr.is_multicast
+        or addr.is_reserved
+        or addr.is_unspecified
+    )
+
+
+def validate_public_http_url(url: str, resolve_dns: bool = True) -> tuple[bool, Optional[str]]:
+    """
+    Validate that a URL uses http/https and does not target localhost or private/reserved networks.
+
+    Returns (is_allowed, error_code). Does not replace OS/container network-layer egress controls.
+    """
+    raw = (url or "").strip()
+    if not raw:
+        return False, "INVALID_URL"
+
+    lower_raw = raw.lower()
+    # Reject explicit non-HTTP(S) schemes before normalize_url() can prepend https://.
+    if lower_raw.startswith(("javascript:", "data:", "file:", "blob:", "about:", "chrome:", "chrome-extension:", "view-source:", "ftp:", "gopher:", "ws:", "wss:")):
+        return False, "BLOCKED_SCHEME"
+    scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.\-]*)://", raw)
+    if scheme_match and scheme_match.group(1).lower() not in {"http", "https", "hxxp", "hxxps"}:
+        return False, "BLOCKED_SCHEME"
+
+    norm = normalize_url(raw)
+    parsed = urlparse(norm)
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return False, "BLOCKED_SCHEME"
+    host = (parsed.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        return False, "INVALID_URL"
+    if host == "localhost" or host.endswith(".localhost") or host.endswith(".local") or host in {"metadata.google.internal", "metadata.goog"}:
+        return False, "SSRF_BLOCKED"
+
+    try:
+        ipaddress.ip_address(host)
+        if not is_public_ip(host):
+            return False, "SSRF_BLOCKED"
+        return True, None
+    except ValueError:
+        pass
+
+    if resolve_dns:
+        try:
+            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+        except OSError:
+            return False, "DNS_FAILURE"
+        for info in infos:
+            ip_str = info[4][0]
+            if not is_public_ip(ip_str):
+                return False, "SSRF_BLOCKED"
+    return True, None
+
+
+def sanitize_filename_stem(value: str, fallback: str = "item") -> str:
+    """Sanitize an identifier so it cannot traverse directories when used in a filename."""
+    cleaned = re.sub(r"[^a-zA-Z0-9._-]+", "_", (value or "").strip()).strip("._")
+    if not cleaned or ".." in cleaned:
+        return fallback
+    return cleaned[:120]
 
 
 def normalize_url(url: str) -> str:

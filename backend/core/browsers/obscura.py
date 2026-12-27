@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from urllib.parse import urljoin
 
 import httpx
 
@@ -18,6 +20,7 @@ from backend.core.browsers.common import (
     is_offline_replay,
     load_cached_snapshot,
     normalize_url,
+    validate_public_http_url,
 )
 
 
@@ -92,6 +95,27 @@ async def fetch_first_pass(
                 "offline_replay": True,
             }
 
+    # SSRF guardrail: reject non-http(s) schemes and private/loopback/link-local targets
+    allowed, block_code = validate_public_http_url(norm_url, resolve_dns=True)
+    if not allowed:
+        return {
+            "engine": "obscura",
+            "url": norm_url,
+            "final_url": norm_url,
+            "profile": resolved_profile,
+            "user_agent": ua_string,
+            "status_code": None,
+            "title": "",
+            "text": "",
+            "html": "",
+            "headers": {},
+            "redirect_chain": [norm_url],
+            "error_code": block_code,
+            "error_detail": f"URL rejected by safety policy ({block_code}).",
+            "captured_at": captured_at,
+            "offline_replay": False,
+        }
+
     # Try native obscura binary if present
     cli_res = _obscura_cli_fetch(norm_url, timeout, ua_string)
     if cli_res is not None:
@@ -125,14 +149,47 @@ async def fetch_first_pass(
         "Upgrade-Insecure-Requests": "1",
     }
 
+    verify_ssl = os.getenv("OBSCURA_VERIFY_SSL", "true").strip().lower() not in {"0", "false", "no", "off"}
+    max_redirects = 5
+
     try:
         async with httpx.AsyncClient(
-            follow_redirects=True,
+            follow_redirects=False,
             timeout=httpx.Timeout(timeout),
-            verify=False,
+            verify=verify_ssl,
         ) as client:
-            resp = await client.get(norm_url, headers=headers)
-            redirect_chain: List[str] = [str(r.url) for r in resp.history] + [str(resp.url)]
+            current_url = norm_url
+            redirect_chain: List[str] = [current_url]
+            resp = None
+            for _ in range(max_redirects + 1):
+                resp = await client.get(current_url, headers=headers)
+                if resp.status_code in {301, 302, 303, 307, 308} and resp.headers.get("location"):
+                    next_url = urljoin(current_url, resp.headers["location"])
+                    hop_allowed, hop_code = validate_public_http_url(next_url, resolve_dns=True)
+                    if not hop_allowed:
+                        return {
+                            "engine": "obscura",
+                            "url": norm_url,
+                            "final_url": next_url,
+                            "profile": resolved_profile,
+                            "user_agent": ua_string,
+                            "status_code": resp.status_code,
+                            "title": "",
+                            "text": "",
+                            "html": "",
+                            "headers": dict(resp.headers),
+                            "redirect_chain": redirect_chain + [next_url],
+                            "error_code": hop_code,
+                            "error_detail": f"Redirect target rejected by safety policy ({hop_code}).",
+                            "captured_at": captured_at,
+                            "offline_replay": False,
+                        }
+                    redirect_chain.append(next_url)
+                    current_url = next_url
+                    continue
+                break
+
+            assert resp is not None
             html = resp.text or ""
             title, text = extract_title_and_text(html)
             error_code = classify_failure(resp.status_code, html)

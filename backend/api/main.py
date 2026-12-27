@@ -1,7 +1,10 @@
 import os
 from contextlib import asynccontextmanager
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv()
 
 from backend.core.db import init_db
 from backend.core.monitor import start_scheduler, stop_scheduler
@@ -20,13 +23,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Cyber-Patrol API", version="0.1.0", lifespan=lifespan)
 
-origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000")
+origins = [o.strip() for o in raw_origins.split(",") if o.strip() and o.strip() != "*"]
+if not origins:
+    origins = ["http://localhost:3000"]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 app.include_router(upload.router, prefix="/api/upload", tags=["upload"])

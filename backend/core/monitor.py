@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from backend.core.browsers.common import is_offline_replay, normalize_url
+from backend.core.browsers.common import is_offline_replay, is_public_ip, normalize_url, validate_public_http_url
 from backend.core.browsers.obscura import fetch_first_pass
 from backend.core.db import get_connection, init_db
 
@@ -33,11 +33,15 @@ def check_target_changes(target_id: str, previous_hash: str, current_hash: str) 
 def _resolve_ip(url: str) -> str:
     if is_offline_replay():
         return "127.0.0.1-offline"
+    allowed, block_code = validate_public_http_url(url, resolve_dns=True)
+    if not allowed:
+        return block_code or "SSRF_BLOCKED"
     host = urlparse(normalize_url(url)).hostname or ""
     if not host:
         return ""
     try:
-        return socket.gethostbyname(host)
+        ip_addr = socket.gethostbyname(host)
+        return ip_addr if is_public_ip(ip_addr) else "SSRF_BLOCKED"
     except OSError:
         return "DNS_FAILURE"
 
@@ -72,56 +76,61 @@ async def scan_target(target_id: str, url: str) -> Dict[str, Any]:
     content_hash = hashlib.sha256(html.encode("utf-8")).hexdigest() if html else ""
 
     alerts: List[Dict[str, str]] = []
-    with get_connection() as conn:
-        blacklisted = 1 if _is_blacklisted(conn, target_id, upis) else 0
-        prev = conn.execute(
-            "SELECT * FROM monitored_targets WHERE target_id=?",
-            (target_id,),
-        ).fetchone()
+    conn = get_connection()
+    try:
+        with conn:
+            blacklisted = 1 if _is_blacklisted(conn, target_id, upis) else 0
+            prev = conn.execute(
+                "SELECT * FROM monitored_targets WHERE target_id=?",
+                (target_id,),
+            ).fetchone()
 
-        if prev is not None:
-            if prev["last_ip"] and prev["last_ip"] != ip_addr:
-                alerts.append({"alert_type": "DNS_IP_CHANGE", "details": f"{prev['last_ip']} -> {ip_addr}"})
-            if prev["last_status"] is not None and prev["last_status"] != status_code:
-                alerts.append({"alert_type": "HTTP_STATUS_CHANGE", "details": f"{prev['last_status']} -> {status_code}"})
-            if prev["last_upi_hash"] and upi_hash and prev["last_upi_hash"] != upi_hash:
-                alerts.append({"alert_type": "UPI_IDENTIFIER_CHANGE", "details": f"Detected UPIs: {', '.join(upis)}"})
-            if prev["last_blacklisted"] != blacklisted and blacklisted == 1:
-                alerts.append({"alert_type": "BLACKLIST_HIT", "details": f"{target_id} matched blacklist"})
-            if prev["last_content_hash"] and content_hash and prev["last_content_hash"] != content_hash:
-                alerts.append({"alert_type": "CONTENT_CHANGE", "details": "DOM content hash changed"})
+            if prev is not None:
+                if prev["last_ip"] and prev["last_ip"] != ip_addr:
+                    alerts.append({"alert_type": "DNS_IP_CHANGE", "details": f"{prev['last_ip']} -> {ip_addr}"})
+                if prev["last_status"] is not None and prev["last_status"] != status_code:
+                    alerts.append({"alert_type": "HTTP_STATUS_CHANGE", "details": f"{prev['last_status']} -> {status_code}"})
+                if prev["last_upi_hash"] and upi_hash and prev["last_upi_hash"] != upi_hash:
+                    alerts.append({"alert_type": "UPI_IDENTIFIER_CHANGE", "details": f"Detected UPIs: {', '.join(upis)}"})
+                if prev["last_blacklisted"] != blacklisted and blacklisted == 1:
+                    alerts.append({"alert_type": "BLACKLIST_HIT", "details": f"{target_id} matched blacklist"})
+                if prev["last_content_hash"] and content_hash and prev["last_content_hash"] != content_hash:
+                    alerts.append({"alert_type": "CONTENT_CHANGE", "details": "DOM content hash changed"})
 
-        for alert in alerts:
+            for alert in alerts:
+                conn.execute(
+                    """
+                    INSERT INTO monitor_alerts (target_id, alert_type, details, detected_at)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (target_id, alert["alert_type"], alert["details"], now),
+                )
+
             conn.execute(
                 """
-                INSERT INTO monitor_alerts (target_id, alert_type, details, detected_at)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO monitored_targets (
+                    target_id, url, last_ip, last_status, last_upi_hash, last_blacklisted, last_content_hash, last_checked_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(target_id) DO UPDATE SET
+                    url=excluded.url,
+                    last_ip=excluded.last_ip,
+                    last_status=excluded.last_status,
+                    last_upi_hash=excluded.last_upi_hash,
+                    last_blacklisted=excluded.last_blacklisted,
+                    last_content_hash=excluded.last_content_hash,
+                    last_checked_at=excluded.last_checked_at
                 """,
-                (target_id, alert["alert_type"], alert["details"], now),
+                (target_id, url, ip_addr, status_code, upi_hash, blacklisted, content_hash, now),
             )
-
-        conn.execute(
-            """
-            INSERT INTO monitored_targets (
-                target_id, url, last_ip, last_status, last_upi_hash, last_blacklisted, last_content_hash, last_checked_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(target_id) DO UPDATE SET
-                url=excluded.url,
-                last_ip=excluded.last_ip,
-                last_status=excluded.last_status,
-                last_upi_hash=excluded.last_upi_hash,
-                last_blacklisted=excluded.last_blacklisted,
-                last_content_hash=excluded.last_content_hash,
-                last_checked_at=excluded.last_checked_at
-            """,
-            (target_id, url, ip_addr, status_code, upi_hash, blacklisted, content_hash, now),
-        )
+    finally:
+        conn.close()
 
     return {
         "target_id": target_id,
         "url": url,
         "ip": ip_addr,
         "status_code": status_code,
+        "error_code": res.get("error_code"),
         "blacklisted": bool(blacklisted),
         "alerts_emitted": alerts,
         "checked_at": now,
@@ -131,11 +140,26 @@ async def scan_target(target_id: str, url: str) -> Dict[str, Any]:
 async def rescan_all_targets() -> List[Dict[str, Any]]:
     """Re-scan all targets currently registered in `monitored_targets`."""
     init_db()
-    with get_connection() as conn:
+    conn = get_connection()
+    try:
         rows = conn.execute("SELECT target_id, url FROM monitored_targets").fetchall()
+    finally:
+        conn.close()
     results = []
     for row in rows:
-        results.append(await scan_target(row["target_id"], row["url"]))
+        try:
+            results.append(await scan_target(row["target_id"], row["url"]))
+        except Exception as exc:
+            results.append({
+                "target_id": row["target_id"],
+                "url": row["url"],
+                "status_code": None,
+                "error_code": "SCAN_ERROR",
+                "error_detail": str(exc),
+                "blacklisted": False,
+                "alerts_emitted": [],
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+            })
     return results
 
 

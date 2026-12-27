@@ -9,3 +9,4 @@ rustwright==0.3.3
 pillow==11.0.0
 qrcode==8.0
 python-dotenv==1.0.1
+langgraph==0.3.34
